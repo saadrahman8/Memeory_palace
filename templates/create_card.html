@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Create a Memory{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('dashboard') }}">← <span>Back to archive</span></a>
+<div class="eyebrow">PRESERVE A MOMENT</div>
+<h1 class="page-title compact">{{ 'Edit your' if card else 'Create a' }} <em>memory card.</em></h1>
+<p class="intro">Every person leaves a symbol behind. Give yours a name.</p>
+<form class="memory-form" method="post" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label class="field-label" for="person_name">WHO IS THIS MEMORY OF?</label>
+  <input id="person_name" name="person_name" placeholder="Their name" value="{{ form.get('person_name','') }}" required maxlength="100">
+  <label class="field-label" for="relationship">YOUR RELATIONSHIP</label>
+  <select id="relationship" name="relationship" required><option value="">Choose a relationship</option>{% for item in ['Family','Friend','Mentor','Partner','Teacher','Other'] %}<option {% if form.get('relationship')==item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select>
+  <div class="field-row">
+    <div class="field-half"><label class="field-label" for="portrait">PORTRAIT</label><label class="upload-box" for="portrait"><span class="upload-symbol">◉</span><span id="portrait-name">Choose an image</span><small>JPEG, PNG or WEBP · max 1.5 MB</small></label><input class="file-input" id="portrait" name="portrait" type="file" accept="image/png,image/jpeg,image/webp"></div>
+    <div class="field-half"><label class="field-label" for="artwork">SYMBOL ART</label><label class="upload-box" for="artwork"><span class="upload-symbol">✧</span><span id="artwork-name">Choose an image</span><small>Optional · max 1.5 MB</small></label><input class="file-input" id="artwork" name="artwork" type="file" accept="image/png,image/jpeg,image/webp"></div>
+  </div>
+  {% if card %}<div class="remove-image-options">{% if card.portrait_path %}<label><input type="checkbox" name="remove_portrait" value="yes"> Remove portrait</label>{% endif %}{% if card.artwork_path %}<label><input type="checkbox" name="remove_artwork" value="yes"> Remove symbol art</label>{% endif %}</div>{% endif %}
+  <label class="field-label" for="symbolic_title">SYMBOLIC TITLE</label>
+  <input id="symbolic_title" name="symbolic_title" placeholder="e.g. The Quiet Anchor" value="{{ form.get('symbolic_title','') }}" required maxlength="120">
+  <label class="field-label" for="emotion">EMOTIONAL RESONANCE</label>
+  <select id="emotion" name="emotion" required><option value="">Choose how it feels</option>{% for item in ['Grounded','Hopeful','Comforted','Inspired','Grateful','Nostalgic','Loved','Other'] %}<option {% if form.get('emotion')==item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select>
+  <label class="field-label" for="memory">THE MEMORY</label>
+  <textarea id="memory" name="memory" rows="4" placeholder="What do you want to remember?" required maxlength="2000">{{ form.get('memory','') }}</textarea>
+  <button class="button primary submit-button" type="submit">{{ 'Save changes' if card else 'Save this memory' }} <span>✦</span></button>
+</form>
+{% endblock %}

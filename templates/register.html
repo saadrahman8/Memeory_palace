@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Create an Account{% endblock %}
+{% block content %}
+<section class="auth-screen register-screen">
+  <a class="back-link" href="{{ url_for('login') }}">← <span>Sign in</span></a>
+  <img class="auth-emblem small-emblem" src="{{ static_url('icons/d2e327b3f5ea1b44.svg') }}" alt="">
+  <div class="eyebrow">BEGIN YOUR ARCHIVE</div>
+  <h1 class="auth-title">Make room<br><em>for memory.</em></h1>
+  <p class="auth-copy">Create your private corner of the universe.</p>
+  <form class="auth-form" method="post">
+    <label class="field-label" for="email">EMAIL ADDRESS</label><input id="email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required>
+    <label class="field-label" for="password">CREATE A PASSWORD</label><input id="password" name="password" type="password" placeholder="At least 12 characters" minlength="12" maxlength="128" autocomplete="new-password" required>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="button primary submit-button" type="submit">Create your archive <span>✦</span></button>
+  </form>
+  <p class="auth-switch">Already have an archive? <a href="{{ url_for('login') }}">Sign in</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,50 @@
+name: Build and deploy Flask app to Azure
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+env:
+  AZURE_WEBAPP_NAME: ${{ vars.AZURE_WEBAPP_NAME }}
+  PYTHON_VERSION: '3.12'
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install application dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Run automated tests
+        run: pytest -q
+
+      - name: Sign in to Azure
+        if: ${{ vars.AZURE_WEBAPP_NAME != '' && env.AZURE_CREDENTIALS_AVAILABLE == 'true' }}
+        env:
+          AZURE_CREDENTIALS_AVAILABLE: ${{ secrets.AZURE_CREDENTIALS != '' }}
+        uses: azure/login@v3
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Deploy to Azure App Service
+        if: ${{ vars.AZURE_WEBAPP_NAME != '' && env.AZURE_CREDENTIALS_AVAILABLE == 'true' }}
+        env:
+          AZURE_CREDENTIALS_AVAILABLE: ${{ secrets.AZURE_CREDENTIALS != '' }}
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ env.AZURE_WEBAPP_NAME }}
+          package: .

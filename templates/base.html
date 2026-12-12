@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080b1d">
+  <title>{% block title %}Memory Palace{% endblock %} · Memory Palace</title>
+  <link rel="stylesheet" href="{{ static_url('styles.css') }}">
+  <link rel="stylesheet" href="{{ static_url('auth.css') }}">
+  <link rel="stylesheet" href="{{ static_url('application.css') }}">
+</head>
+<body>
+  <main class="app-shell">
+    <div class="top-glow"></div>
+    <header class="topbar">
+      <a class="brand" href="{{ url_for('dashboard') }}" aria-label="Memory Palace home">
+        <img src="{{ static_url('icons/d2e327b3f5ea1b44.svg') }}" alt="" class="brand-mark">
+        <span>Memory Palace</span>
+      </a>
+      {% if signed_in %}<div class="top-actions"><a class="search-button" href="{{ url_for('search') }}" aria-label="Search memories"><img src="{{ static_url('icons/526a9561b295b888.svg') }}" alt=""></a><form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="signout-button" type="submit" aria-label="Sign out">↗</button></form></div>{% endif %}
+    </header>
+    <section class="page-content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}<div class="flash-stack" aria-live="polite">{% for category, message in messages %}<div class="flash {{ category }}" role="status">{{ message }}</div>{% endfor %}</div>{% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </section>
+    {% if signed_in %}<nav class="bottom-nav" aria-label="Main navigation">
+      <a class="nav-item {{ 'active' if active == 'home' else '' }}" href="{{ url_for('dashboard') }}" aria-label="Home"><img src="{{ static_url('icons/d22cdccec2367152.svg') }}" alt=""><span>Home</span></a>
+      <a class="nav-item {{ 'active' if active == 'timeline' else '' }}" href="{{ url_for('timeline') }}" aria-label="Timeline"><img src="{{ static_url('icons/0518fc2ecbeefb0f.svg') }}" alt=""><span>Timeline</span></a>
+      <a class="nav-add" href="{{ url_for('create_card') }}" aria-label="Create a memory"><img src="{{ static_url('icons/bb53f3b6014bb339.svg') }}" alt=""></a>
+      <a class="nav-item {{ 'active' if active == 'vault' else '' }}" href="{{ url_for('vault') }}" aria-label="Vault"><img src="{{ static_url('icons/eb9bc709e908d0f1.svg') }}" alt=""><span>Vault</span></a>
+      <a class="nav-item {{ 'active' if active == 'search' else '' }}" href="{{ url_for('search') }}" aria-label="Search"><img src="{{ static_url('icons/758493969f3b771c.svg') }}" alt=""><span>Search</span></a>
+    </nav>{% endif %}
+  </main>
+  <script src="{{ static_url('app.js') }}" defer></script>
+</body>
+</html>

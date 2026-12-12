@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block title %}Timeline{% endblock %}
+{% block content %}
+<div class="eyebrow">MOMENTS, IN THEIR OWN TIME</div><h1 class="page-title">Your <em>timeline.</em></h1><p class="intro">A quiet path through the people you carry.</p>
+{% if cards %}<div class="timeline-list">{% for card in cards %}<a class="timeline-entry" href="{{ url_for('card_detail',card_id=card.id) }}"><span class="timeline-dot"></span><span class="timeline-date">{{ card.created_at[:10] }}</span><div class="timeline-card"><img src="{{ card.display_image_url or static_url('images/quiet-anchor.jpeg') }}" alt=""><div><span class="relationship">{{ card.relationship }}</span><h3>{{ card.symbolic_title }}</h3><p>{{ card.person_name }} · {{ card.emotion }}</p></div><span class="timeline-arrow">↗</span></div></a>{% endfor %}</div>{% if has_next or page > 1 %}<div class="pagination">{% if page > 1 %}<a href="{{ url_for('timeline',page=page-1) }}">← Newer</a>{% endif %}{% if has_next %}<a href="{{ url_for('timeline',page=page+1) }}">Older →</a>{% endif %}</div>{% endif %}{% else %}<div class="empty-state"><div class="empty-orbit">✧</div><h2>Your story begins here</h2><p>Create a memory card and it will appear on your timeline.</p><a class="button primary" href="{{ url_for('create_card') }}">Create a memory</a></div>{% endif %}
+{% endblock %}

@@ -1,0 +1,3 @@
+{% extends 'base.html' %}
+{% block title %}A small pause{% endblock %}
+{% block content %}<div class="empty-state"><div class="empty-orbit">✧</div><span class="eyebrow">{{ code }}</span><h1>A small pause</h1><p>{{ message }}</p><a class="button primary" href="{{ url_for('home') }}">Return to your archive</a></div>{% endblock %}
