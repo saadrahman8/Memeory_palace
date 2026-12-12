@@ -632,3 +632,15 @@ input[type="checkbox"] { width: auto; min-height: 0; }
   .nav-item { min-width: 48px; font-size: 9px; }
   .nav-add { width: 52px; height: 52px; flex-basis: 52px; }
 }
+
+
+.app-shell:not(:has(.auth-screen)) > .topbar {
+  min-height: 40px;
+  justify-content: flex-end;
+  padding: 8px 16px 0;
+}
+.app-shell:not(:has(.auth-screen)) .brand { display: none; }
+.page-content { padding: 24px 24px 132px; }
+.dashboard-heading { margin: 0 0 28px; text-align: center; }
+.dashboard-heading .page-title { font-size: 24px; line-height: 32px; }
+.dashboard-heading .intro { margin: 0 auto; font-size: 14px; }
