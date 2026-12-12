@@ -99,7 +99,7 @@ Build Memory Palace as a usable, privacy-focused Flask web application based on 
 7. CSRF-invalid state-changing requests are rejected; valid forms work.
 8. Mobile and desktop layouts render without horizontal overflow; keyboard users can complete core flows.
 9. `pytest` passes locally using the documented development setup.
-10. The Azure deployment workflow runs those tests before authenticating and deploying.
+10. The Azure deployment workflow runs those tests with `python -m pytest -q` before authenticating and deploying.
 11. The repository contains a consistent Azure workflow and Vercel-ready entrypoint/config, with no secrets or local data committed.
 
 ## 8. Explicitly out of scope for the first release

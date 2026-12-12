@@ -10,6 +10,6 @@
 
 ## How GitHub handles the workflow
 
-The deployment workflow lives at `.github/workflows/deploy.yml` in the repository. GitHub Actions, not the running Flask app or the local machine, handles it. A push to `main` starts the workflow; a hosted Ubuntu runner installs the development requirements and runs `pytest -q`. Only after the tests pass does it sign in to Azure and deploy the repository to the named Web App. Azure sign-in and deployment are skipped while either `AZURE_WEBAPP_NAME` or `AZURE_CREDENTIALS` is missing.
+The deployment workflow lives at `.github/workflows/deploy.yml` in the repository. GitHub Actions, not the running Flask app or the local machine, handles it. A push to `main` starts the workflow; a hosted Ubuntu runner installs the development requirements and runs `python -m pytest -q`. Only after the tests pass does it sign in to Azure and deploy the repository to the named Web App. Azure sign-in and deployment are skipped while either `AZURE_WEBAPP_NAME` or `AZURE_CREDENTIALS` is missing.
 
 To change when it runs, edit the `on.push.branches` list in that YAML file. Keep `main` there to meet the assignment's automatic redeployment requirement. To change deployment destination or authentication, update the `azure/login` and `azure/webapps-deploy` steps and their GitHub settings together; do not put credentials in the file. To add checks, place them before the Azure login step so a failed check prevents deployment.

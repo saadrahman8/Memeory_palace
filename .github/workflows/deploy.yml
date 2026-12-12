@@ -30,7 +30,7 @@ jobs:
           pip install -r requirements-dev.txt
 
       - name: Run automated tests
-        run: pytest -q
+        run: python -m pytest -q
 
       - name: Sign in to Azure
         if: ${{ vars.AZURE_WEBAPP_NAME != '' && env.AZURE_CREDENTIALS_AVAILABLE == 'true' }}
