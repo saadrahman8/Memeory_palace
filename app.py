@@ -127,7 +127,7 @@ def create_app(test_config=None, api=None):
         response.headers.setdefault(
             "Content-Security-Policy",
             "default-src 'self'; img-src" + image_hosts + "; "
-            "style-src 'self'; font-src 'self'; "
+            "style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; "
             "form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'",
         )
         tokens = getattr(g, "auth_cookies", None)
