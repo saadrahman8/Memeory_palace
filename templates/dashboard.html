@@ -8,10 +8,13 @@
 {% if cards %}
 <div class="card-grid">
   {% for card in cards %}
-  <a class="memory-card" href="{{ url_for('card_detail', card_id=card.id) }}">
+  {% if card.sample %}<article class="memory-card">
+    <div class="card-photo"><img src="{{ static_url(card.demo_image) }}" alt="Sample artwork for {{ card.person_name }}"><span class="card-star">✦</span></div>
+    <div class="card-caption"><span class="relationship">Example · {{ card.relationship }}</span><h3>{{ card.person_name }}</h3><p>{{ card.symbolic_title }}</p></div>
+  </article>{% else %}<a class="memory-card" href="{{ url_for('card_detail', card_id=card.id) }}">
     <div class="card-photo"><img src="{{ card.portrait_url or card.artwork_url or static_url('images/eleanor-vance.jpeg') }}" alt="Portrait associated with {{ card.person_name }}"><span class="card-star">✦</span></div>
     <div class="card-caption"><span class="relationship">{{ card.relationship }}</span><h3>{{ card.person_name }}</h3><p>{{ card.symbolic_title }}</p></div>
-  </a>
+  </a>{% endif %}
   {% endfor %}
 </div>
 {% else %}
