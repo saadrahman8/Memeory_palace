@@ -72,19 +72,9 @@ jobs:
         env:
           DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
           DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
-        run: |
-          az webapp config container set \
-            --resource-group "$AZURE_RESOURCE_GROUP" \
-            --name "$AZURE_WEBAPP_NAME" \
-            --container-image-name "$DOCKERHUB_REPOSITORY:$GITHUB_SHA" \
-            --container-registry-url https://index.docker.io \
-            --container-registry-user "$DOCKERHUB_USERNAME" \
-            --container-registry-password "$DOCKERHUB_TOKEN"
-          az webapp config appsettings set \
-            --resource-group "$AZURE_RESOURCE_GROUP" \
-            --name "$AZURE_WEBAPP_NAME" \
-            --settings WEBSITES_PORT=8000
-          az webapp restart --resource-group "$AZURE_RESOURCE_GROUP" --name "$AZURE_WEBAPP_NAME"
+        env:
+          IMAGE_TAG: ${{ github.sha }}
+        run: bash scripts/configure_azure_container.sh
 
       - name: Verify deployed app
         run: |
