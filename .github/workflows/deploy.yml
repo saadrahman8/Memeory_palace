@@ -13,6 +13,7 @@ env:
   PYTHON_VERSION: "3.12"
   AZURE_WEBAPP_NAME: ${{ vars.AZURE_WEBAPP_NAME }}
   AZURE_RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+  AZURE_WEBAPP_URL: ${{ vars.AZURE_WEBAPP_URL }}
   DOCKERHUB_REPOSITORY: ${{ vars.DOCKERHUB_REPOSITORY }}
 
 jobs:
@@ -88,7 +89,7 @@ jobs:
       - name: Verify deployed app
         run: |
           for attempt in {1..24}; do
-            if curl --fail --silent --show-error "https://$AZURE_WEBAPP_NAME.azurewebsites.net/healthz"; then
+            if curl --fail --silent --show-error "$AZURE_WEBAPP_URL/healthz"; then
               exit 0
             fi
             sleep 10
