@@ -92,6 +92,7 @@ In **Settings → Secrets and variables → Actions**, add these repository vari
 | --- | --- |
 | `AZURE_WEBAPP_NAME` | `mp-saad-0824` |
 | `AZURE_RESOURCE_GROUP` | `rg-memory-palace-lab` |
+| `AZURE_WEBAPP_URL` | Full public app URL, including the Azure regional suffix, without a trailing slash |
 | `DOCKERHUB_REPOSITORY` | Your lowercase Docker Hub namespace and image name, such as `yourname/memory-palace` |
 
 Add these repository secrets:
@@ -108,7 +109,7 @@ The Docker Hub repository can be private; the pipeline also configures App Servi
 
 Set up Jenkins on a VM or with Docker and connect a Linux agent that has Docker Engine and CLI, Python 3.12, Azure CLI, and curl. Create a Pipeline or Multibranch Pipeline job that loads the repository's `Jenkinsfile`. Configure a GitHub webhook so pushes and pull requests trigger it. See [jenkins-setup.md](jenkins-setup.md) for credential IDs and the agent setup.
 
-Create Jenkins credentials `dockerhub-credentials`, `azure-client-id`, `azure-client-secret`, `azure-tenant-id`, and `azure-subscription-id`. Set the Docker Hub repository and Azure App Service name/resource group in the Jenkinsfile. Feature branches run tests and build the image; `main` additionally publishes, deploys, and checks the live health endpoint.
+Create Jenkins credentials `dockerhub-credentials`, `azure-client-id`, `azure-client-secret`, `azure-tenant-id`, and `azure-subscription-id`. Set the Docker Hub repository, Azure App Service name/resource group, and full public Azure URL in the Jenkinsfile. Feature branches run tests and build the image; `main` additionally publishes, deploys, and checks the live health endpoint.
 
 ### Azure App Service
 
