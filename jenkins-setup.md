@@ -9,7 +9,7 @@ Create these Jenkins credentials without putting their values in source control:
 - `dockerhub-credentials`: Username with password/token. The token needs permission to push the selected Docker Hub repository.
 - `azure-client-id`, `azure-client-secret`, `azure-tenant-id`, `azure-subscription-id`: Secret text credentials for an Azure service principal that can update the target App Service.
 
-Set `DOCKERHUB_REPOSITORY` in the Jenkinsfile to the lowercase Docker Hub namespace and repository, for example `yourname/memory-palace`. Review the Azure app name and resource group constants in the Jenkinsfile before the first run.
+Set `DOCKERHUB_REPOSITORY` in the Jenkinsfile to the lowercase Docker Hub namespace and repository, for example `yourname/memory-palace`. Review the Azure app name, resource group, Docker Hub repository, and full public Azure URL constants in the Jenkinsfile before the first run.
 
 The pipeline checks out the code, installs dependencies, runs pytest, builds the image, publishes on `main`, configures the App Service to pull that same image, restarts the app, and checks `/healthz`. Non-main branches run checkout, install, test, and image build only.
 
