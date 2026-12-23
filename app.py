@@ -322,12 +322,13 @@ def create_app(test_config=None, api=None):
                 values["artwork_path"] = _upload_form_image("artwork", card_id, uploaded)
                 values.update({"id": card_id, "user_id": g.user["id"]})
                 saved = app.extensions["supabase_api"].create_card(_access_token(), values)
-            except (SupabaseError, ValueError) as exc:
+            except SupabaseError as exc:
                 _cleanup_images(uploaded)
-                if isinstance(exc, SupabaseError):
-                    _service_error(exc)
-                else:
-                    flash(str(exc), "error")
+                _service_error(exc)
+                return render_template("create_card.html", active="create", form=request.form), 503
+            except ValueError as exc:
+                _cleanup_images(uploaded)
+                flash(str(exc), "error")
                 return render_template("create_card.html", active="create", form=request.form), 400
             flash("Your memory has found a place in the palace.", "success")
             return redirect(url_for("card_detail", card_id=saved["id"]))
