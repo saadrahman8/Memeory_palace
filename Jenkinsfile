@@ -77,18 +77,7 @@ pipeline {
                           --password "$AZURE_CLIENT_SECRET" \
                           --tenant "$AZURE_TENANT_ID" --output none
                         az account set --subscription "$AZURE_SUBSCRIPTION_ID"
-                        az webapp config container set \
-                          --resource-group "$AZURE_RESOURCE_GROUP" \
-                          --name "$AZURE_WEBAPP_NAME" \
-                          --container-image-name "$DOCKERHUB_REPOSITORY:$IMAGE_TAG" \
-                          --container-registry-url https://index.docker.io \
-                          --container-registry-user "$DOCKERHUB_USERNAME" \
-                          --container-registry-password "$DOCKERHUB_TOKEN"
-                        az webapp config appsettings set \
-                          --resource-group "$AZURE_RESOURCE_GROUP" \
-                          --name "$AZURE_WEBAPP_NAME" \
-                          --settings WEBSITES_PORT=8000 --output none
-                        az webapp restart --resource-group "$AZURE_RESOURCE_GROUP" --name "$AZURE_WEBAPP_NAME"
+                        bash scripts/configure_azure_container.sh
                     '''
                 }
             }
