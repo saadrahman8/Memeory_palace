@@ -10,7 +10,7 @@ Memory Palace is a private Flask archive for people and moments. Its mobile-firs
 - Enforce user ownership in Supabase Postgres Row Level Security and Storage policies.
 - Run locally, deploy to Azure App Service for the assignment, and remain compatible with Vercel Functions.
 
-The app never uses a Supabase service-role key. The server calls Supabase APIs with a publishable key and the signed-in user's access token. Keep user memories private; do not create a public example account.
+The app never uses a Supabase service-role key. The server calls Supabase APIs with a publishable key and the signed-in user's access token. Keep user memories private; do not create a public example account. When a new account has no saved cards, the dashboard and vault show two read-only examples rendered from bundled images; these examples are never inserted into Supabase.
 
 ## Project structure
 
@@ -24,6 +24,8 @@ The app never uses a Supabase service-role key. The server calls Supabase APIs w
 ├── public/static/              Local CSS, JS, icons, and Figma images
 ├── supabase/migrations/        Table, RLS, bucket, and Storage policies
 ├── tests/                      Automated unit and route tests
+├── Dockerfile
+├── Jenkinsfile
 ├── .github/workflows/deploy.yml
 └── vercel.json
 ```
@@ -63,33 +65,58 @@ pytest -q
 
 The tests mock Supabase and do not create users, cards, or images in a real project. To use the app locally, you need a Supabase project with the migration applied and email auth configured.
 
-## Assignment deployment: Azure App Service
+## Assignment deployment: Docker, Jenkins, GitHub Actions, and Azure
 
-The primary target remains the assignment's Linux App Service and GitHub Actions CI/CD pipeline.
+The assignment requires both independent pipelines to deploy the same application to the same Azure App Service. The Jenkinsfile and GitHub Actions workflow build from this Dockerfile and publish tagged images to Docker Hub.
 
-1. Create a **Code** Web App on **Linux** with **Python 3.12**, in the student subscription and a plan whose cost/credit impact you have reviewed.
-2. Set the Startup Command to:
+### Build and run locally
 
-   ```text
-   gunicorn --bind=0.0.0.0 --timeout 600 app:app
-   ```
+Use Docker Desktop or a Docker Engine host:
 
-3. Add these App Service application settings:
+```sh
+docker build -t memory-palace:local .
+docker run --rm --name memory-palace -p 8000:8000 --env-file .env memory-palace:local
+docker logs memory-palace
+docker stop memory-palace
+```
 
-   | Setting | Value |
-   | --- | --- |
-   | `SCM_DO_BUILD_DURING_DEPLOYMENT` | `true` |
-   | `SECRET_KEY` | A long random value, private |
-   | `COOKIE_SECURE` | `true` |
-   | `PUBLIC_BASE_URL` | `https://<your-app>.azurewebsites.net` |
-   | `SUPABASE_URL` | Your Supabase Project URL |
-   | `SUPABASE_PUBLISHABLE_KEY` | Your Supabase publishable key |
+The container listens on port 8000. Create the local `.env` from `.env.example` and supply the same Supabase URL, publishable key, Flask secret, secure-cookie setting, and public base URL as a local run.
 
-4. In GitHub repository Actions settings, add variable `AZURE_WEBAPP_NAME` and secret `AZURE_CREDENTIALS`. The workflow runs the mocked-Supabase tests before deploying pushes to `main` using the assignment's service-principal secret method. Scope Website Contributor to this Web App. OIDC is documented as an alternative in the lab guide.
-   Until both settings exist, test steps run and Azure login/deploy are skipped. Once configured, each push to `main` runs tests and deploys on success.
-5. Add the deployed `/auth/recovery` URL to Supabase's redirect allow list before using password recovery on Azure.
+### GitHub Actions
 
-Supabase stores durable app state, so Azure's deployment filesystem is not used for memory data.
+The workflow runs tests and validates a Docker build for pull requests and pushes. A push to `main` also publishes the image to Docker Hub, configures the existing Azure App Service to pull that tag, restarts it, and checks `/healthz`.
+
+In **Settings → Secrets and variables → Actions**, add these repository variables:
+
+| Variable | Value |
+| --- | --- |
+| `AZURE_WEBAPP_NAME` | `mp-saad-0824` |
+| `AZURE_RESOURCE_GROUP` | `rg-memory-palace-lab` |
+| `DOCKERHUB_REPOSITORY` | Your lowercase Docker Hub namespace and image name, such as `yourname/memory-palace` |
+
+Add these repository secrets:
+
+| Secret | Value |
+| --- | --- |
+| `AZURE_CREDENTIALS` | The service-principal JSON generated for the web app |
+| `DOCKERHUB_USERNAME` | Docker Hub username |
+| `DOCKERHUB_TOKEN` | Docker Hub access token with push access to the repository |
+
+The Docker Hub repository can be private; the pipeline also configures App Service registry credentials so Azure can pull the image.
+
+### Jenkins
+
+Set up Jenkins on a VM or with Docker and connect a Linux agent that has Docker Engine and CLI, Python 3.12, Azure CLI, and curl. Create a Pipeline or Multibranch Pipeline job that loads the repository's `Jenkinsfile`. Configure a GitHub webhook so pushes and pull requests trigger it. See [jenkins-setup.md](jenkins-setup.md) for credential IDs and the agent setup.
+
+Create Jenkins credentials `dockerhub-credentials`, `azure-client-id`, `azure-client-secret`, `azure-tenant-id`, and `azure-subscription-id`. Set the Docker Hub repository and Azure App Service name/resource group in the Jenkinsfile. Feature branches run tests and build the image; `main` additionally publishes, deploys, and checks the live health endpoint.
+
+### Azure App Service
+
+Keep the existing App Service in the Central India region. In **Configuration → General settings**, select the Linux custom container stack. Set `WEBSITES_PORT=8000` in **Environment variables → App settings**. Preserve the existing `SECRET_KEY`, `COOKIE_SECURE`, `PUBLIC_BASE_URL`, `SUPABASE_URL`, and `SUPABASE_PUBLISHABLE_KEY` settings. The container listens on port 8000 and serves the health route at `/healthz`.
+
+A Linux custom container is supported by the F1 plan, according to Microsoft's App Service container quickstart. The F1 tier has shared-resource limits; if the portal or subscription does not allow switching this existing app to a custom image, a supported Linux plan will be needed. Confirm any upgrade cost before changing the plan. Azure's custom container guide uses `WEBSITES_PORT` to map the app's listening port. See [Microsoft's custom container guide](https://learn.microsoft.com/en-us/azure/app-service/configure-custom-container) and [Linux container quickstart](https://learn.microsoft.com/en-us/azure/app-service/containers/quickstart-docker-go).
+
+The two pipelines are separate deployment routes. Each publishes its commit-tagged image to Docker Hub and configures the same App Service to pull that image. The current Flask code deployment workflow has been replaced by the container workflow, so the Azure app must be changed from the Python code stack to a Linux custom container before the first pipeline deploy.
 
 ## Planned deployment: Vercel
 
