@@ -9,14 +9,16 @@ pipeline {
     environment {
         AZURE_WEBAPP_NAME = 'mp-saad-0824'
         AZURE_RESOURCE_GROUP = 'rg-memory-palace-lab'
+        AZURE_WEBAPP_URL = 'https://mp-saad-0824-d8gzbyg3d5b3c5fr.centralindia-01.azurewebsites.net'
         DOCKERHUB_REPOSITORY = 'REPLACE_WITH_DOCKERHUB_USERNAME/memory-palace'
-        IMAGE_TAG = "${GIT_COMMIT.take(12)}"
+        IMAGE_TAG = 'unset'
     }
 
     stages {
         stage('Checkout') {
             steps {
                 checkout scm
+                script { env.IMAGE_TAG = sh(returnStdout: true, script: 'git rev-parse --short=12 HEAD').trim() }
             }
         }
 
@@ -97,7 +99,7 @@ pipeline {
             steps {
                 sh '''
                     for attempt in $(seq 1 24); do
-                      if curl --fail --silent --show-error "https://$AZURE_WEBAPP_NAME.azurewebsites.net/healthz"; then
+                      if curl --fail --silent --show-error "$AZURE_WEBAPP_URL/healthz"; then
                         exit 0
                       fi
                       sleep 10
