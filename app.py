@@ -301,6 +301,8 @@ def create_app(test_config=None, api=None):
     @login_required
     def dashboard():
         cards, page, has_next = _cards_page()
+        if not cards and page == 1 and not g.cards_load_failed:
+            cards = _sample_cards()
         _attach_signed_images(cards)
         return render_template("dashboard.html", cards=cards, active="home", page=page, has_next=has_next)
 
@@ -320,12 +322,13 @@ def create_app(test_config=None, api=None):
                 values["artwork_path"] = _upload_form_image("artwork", card_id, uploaded)
                 values.update({"id": card_id, "user_id": g.user["id"]})
                 saved = app.extensions["supabase_api"].create_card(_access_token(), values)
-            except (SupabaseError, ValueError) as exc:
+            except SupabaseError as exc:
                 _cleanup_images(uploaded)
-                if isinstance(exc, SupabaseError):
-                    _service_error(exc)
-                else:
-                    flash(str(exc), "error")
+                _service_error(exc)
+                return render_template("create_card.html", active="create", form=request.form), 503
+            except ValueError as exc:
+                _cleanup_images(uploaded)
+                flash(str(exc), "error")
                 return render_template("create_card.html", active="create", form=request.form), 400
             flash("Your memory has found a place in the palace.", "success")
             return redirect(url_for("card_detail", card_id=saved["id"]))
@@ -421,6 +424,8 @@ def create_app(test_config=None, api=None):
     @login_required
     def vault():
         cards, page, has_next = _cards_page()
+        if not cards and page == 1 and not g.cards_load_failed:
+            cards = _sample_cards()
         _attach_signed_images(cards, use_artwork=True)
         return render_template("vault.html", cards=cards, active="vault", page=page, has_next=has_next)
 
@@ -505,7 +510,8 @@ def _valid_email(value):
 
 
 def _service_error(exc):
-    logger.warning("Supabase operation failed (status=%s).", exc.status)
+    detail = str(exc).replace("\\n", " ")[:220]
+    logger.warning("Supabase operation failed (status=%s): %s", exc.status, detail)
     flash("The memory service could not complete that request. Please try again.", "error")
 
 
@@ -594,14 +600,34 @@ def _page_number():
 
 def _cards_page():
     page = _page_number()
+    g.cards_load_failed = False
     try:
         rows = _get_current_app().extensions["supabase_api"].list_cards(
             _access_token(), g.user["id"], limit=PAGE_SIZE + 1, offset=(page - 1) * PAGE_SIZE
         ) or []
     except SupabaseError as exc:
+        g.cards_load_failed = True
         _service_error(exc)
         rows = []
     return rows[:PAGE_SIZE], page, len(rows) > PAGE_SIZE
+
+
+def _sample_cards():
+    """Read-only examples backed by bundled assets; never persisted to Supabase."""
+    return [
+        {
+            "sample": True, "demo_image": "images/quiet-anchor.jpeg",
+            "person_name": "Eleanor Vance", "relationship": "Mentor",
+            "symbolic_title": "The Quiet Anchor", "emotion": "Grounded",
+            "memory": "A reminder to find the next small step.",
+        },
+        {
+            "sample": True, "demo_image": "images/galaxy-stars.png",
+            "person_name": "A remembered moment", "relationship": "Friend",
+            "symbolic_title": "A Place Among the Stars", "emotion": "Hopeful",
+            "memory": "The moments we choose to keep stay close.",
+        },
+    ]
 
 
 def _attach_signed_images(cards, use_artwork=False):

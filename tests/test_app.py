@@ -73,6 +73,33 @@ def test_card_create_uploads_validated_image_to_private_storage(client, fake_api
     assert stored.startswith(b"RIFF") and content_type == "image/webp"
 
 
+def test_empty_dashboard_and_vault_show_bundled_examples_without_saving_them(client, fake_api):
+    sign_in(client)
+
+    dashboard = client.get("/dashboard")
+    vault = client.get("/vault")
+
+    for response in (dashboard, vault):
+        assert response.status_code == 200
+        assert b"The Quiet Anchor" in response.data
+        assert b"A Place Among the Stars" in response.data
+    assert not fake_api.cards
+
+
+def test_card_create_reports_service_failure_as_unavailable(client, fake_api, sample_form, monkeypatch):
+    from services.supabase_api import SupabaseError
+
+    def fail_create(access_token, values):
+        raise SupabaseError("RLS rejected the insert", 403)
+
+    monkeypatch.setattr(fake_api, "create_card", fail_create)
+    response = client.post("/cards/new", data=sample_form)
+
+    assert response.status_code == 503
+    assert b"could not complete that request" in response.data
+    assert not fake_api.cards
+
+
 def test_card_create_rejects_spoofed_image(client, fake_api, sample_form):
     import io
     sample_form["portrait"] = (io.BytesIO(b"not an image"), "fake.jpg", "image/jpeg")
