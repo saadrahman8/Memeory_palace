@@ -26,6 +26,7 @@ The app never uses a Supabase service-role key. The server calls Supabase APIs w
 ├── tests/                      Automated unit and route tests
 ├── Dockerfile
 ├── Jenkinsfile
+├── scripts/configure_azure_container.sh
 ├── .github/workflows/deploy.yml
 └── vercel.json
 ```
@@ -117,7 +118,7 @@ Keep the existing App Service in the Central India region. In **Configuration �
 
 A Linux custom container is supported by the F1 plan, according to Microsoft's App Service container quickstart. The F1 tier has shared-resource limits; if the portal or subscription does not allow switching this existing app to a custom image, a supported Linux plan will be needed. Confirm any upgrade cost before changing the plan. Azure's custom container guide uses `WEBSITES_PORT` to map the app's listening port. See [Microsoft's custom container guide](https://learn.microsoft.com/en-us/azure/app-service/configure-custom-container) and [Linux container quickstart](https://learn.microsoft.com/en-us/azure/app-service/containers/quickstart-docker-go).
 
-The two pipelines are separate deployment routes. Each publishes its commit-tagged image to Docker Hub and configures the same App Service to pull that image. The current Flask code deployment workflow has been replaced by the container workflow, so the Azure app must be changed from the Python code stack to a Linux custom container before the first pipeline deploy.
+The two pipelines are separate deployment routes. Each publishes its commit-tagged image to Docker Hub and configures the same App Service to pull that image. The current Flask code deployment workflow has been replaced by the container workflow. On its first successful main-branch deployment, the pipeline switches the existing Linux App Service from the Python code stack to a Linux custom container, points it at the Docker Hub image, sets `WEBSITES_PORT=8000`, and restarts it. The switch needs a published image and the configured Azure and Docker Hub credentials; it does not happen when the feature branch is merely opened as a pull request.
 
 ## Planned deployment: Vercel
 
