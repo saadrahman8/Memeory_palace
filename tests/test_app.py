@@ -181,3 +181,11 @@ def test_recovery_link_sets_temporary_cookie_then_updates_password(client, fake_
     })
     assert response.status_code == 302
     assert fake_api.password_updates == [("recovery-access", "new-long-password-123")]
+
+
+def test_healthz_reports_image_version(monkeypatch):
+    from app import create_app
+    monkeypatch.setenv("APP_VERSION", "abc123")
+    app = create_app({"TESTING": True, "SECRET_KEY": "test"}, api=object())
+    response = app.test_client().get("/healthz")
+    assert response.get_json() == {"status": "ok", "version": "abc123"}

@@ -2,7 +2,7 @@
 
 Run Jenkins on a VM or in Docker. The Jenkins controller schedules the job; an agent runs its steps. Use a Linux agent with Docker Engine and Docker CLI, Python 3.12, pip, Azure CLI, and curl installed. The agent must be able to build and run Docker images.
 
-Create a Pipeline or Multibranch Pipeline job that points to this repository and uses the checked-in `Jenkinsfile`. Configure a GitHub webhook to trigger builds when branches are pushed and pull requests are opened or updated. Install the Pipeline, Git, Credentials Binding, and Docker Pipeline plugins if they are not already present. A Freestyle job is configured through UI build steps; this project uses a Pipeline because its stages are versioned as code in the repository.
+Create a Multibranch Pipeline job (a plain Pipeline job skips the publish and deploy stages, which use `when { branch 'main' }`) that points to this repository and uses the checked-in `Jenkinsfile`. Configure a GitHub webhook to trigger builds when branches are pushed and pull requests are opened or updated. Install the Pipeline, Git, Credentials Binding, and Docker Pipeline plugins if they are not already present. A Freestyle job is configured through UI build steps; this project uses a Pipeline because its stages are versioned as code in the repository.
 
 Create these Jenkins credentials without putting their values in source control:
 

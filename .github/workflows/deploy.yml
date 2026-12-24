@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main, fix/vault-card-docker-jenkins]
+    branches: [main]
 
 permissions:
   contents: read
@@ -37,7 +37,7 @@ jobs:
         run: python -m pytest -q
 
       - name: Build Docker image
-        run: docker build --tag memory-palace:${{ github.sha }} .
+        run: docker build --build-arg APP_VERSION=${{ github.sha }} --tag memory-palace:${{ github.sha }} .
 
   publish-and-deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -61,6 +61,7 @@ jobs:
         with:
           context: .
           push: true
+          build-args: APP_VERSION=${{ github.sha }}
           tags: ${{ env.DOCKERHUB_REPOSITORY }}:${{ github.sha }}
 
       - name: Sign in to Azure
@@ -78,7 +79,7 @@ jobs:
       - name: Verify deployed app
         run: |
           for attempt in {1..24}; do
-            if curl --fail --silent --show-error "$AZURE_WEBAPP_URL/healthz"; then
+            if curl --fail --silent --show-error "$AZURE_WEBAPP_URL/healthz" | grep -q "$GITHUB_SHA"; then
               exit 0
             fi
             sleep 10
