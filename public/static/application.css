@@ -101,3 +101,16 @@ html, body {
     padding-top: 0;
   }
 }
+
+
+.detail-art .detail-inset {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 60px;
+  height: 60px;
+  object-fit: cover;
+  border: 2px solid rgba(248, 250, 252, .75);
+  border-radius: 14px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .35);
+}
