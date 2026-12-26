@@ -22,15 +22,9 @@ pipeline {
             }
         }
 
-        stage('Install dependencies') {
-            steps {
-                sh 'python3.12 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt'
-            }
-        }
-
         stage('Test') {
             steps {
-                sh '.venv/bin/python -m pytest -q'
+                sh 'docker run --rm -e PYTHONDONTWRITEBYTECODE=1 -v "$WORKSPACE":/app -w /app python:3.12-slim sh -c "pip install --no-cache-dir -r requirements-dev.txt && python -m pytest -q -p no:cacheprovider"'
             }
         }
 
