@@ -165,7 +165,7 @@ def create_app(test_config=None, api=None):
 
     @app.route("/healthz")
     def healthz():
-        return {"status": "ok"}, 200
+        return {"status": "ok", "version": os.environ.get("APP_VERSION", "dev")}, 200
 
     @app.route("/")
     def home():

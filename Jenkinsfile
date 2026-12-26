@@ -11,32 +11,32 @@ pipeline {
         AZURE_RESOURCE_GROUP = 'rg-memory-palace-lab'
         AZURE_WEBAPP_URL = 'https://mp-saad-0824-d8gzbyg3d5b3c5fr.centralindia-01.azurewebsites.net'
         DOCKERHUB_REPOSITORY = 'muhmmadsaadurrahman/memory-palace'
-        IMAGE_TAG = 'unset'
+main
     }
 
     stages {
         stage('Checkout') {
             steps {
                 checkout scm
-                script { env.IMAGE_TAG = sh(returnStdout: true, script: 'git rev-parse --short=12 HEAD').trim() }
+                script { env.IMAGE_TAG = sh(returnStdout: true, script: 'git rev-parse HEAD').trim() }
             }
         }
 
         stage('Install dependencies') {
             steps {
-                sh 'python3.12 -m pip install --user -r requirements-dev.txt'
+                sh 'python3.12 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt'
             }
         }
 
         stage('Test') {
             steps {
-                sh 'python3.12 -m pytest -q'
+                sh '.venv/bin/python -m pytest -q'
             }
         }
 
         stage('Build Docker image') {
             steps {
-                sh 'docker build --tag "$DOCKERHUB_REPOSITORY:$IMAGE_TAG" .'
+                sh 'docker build --build-arg APP_VERSION="$IMAGE_TAG" --tag "$DOCKERHUB_REPOSITORY:$IMAGE_TAG" .'
             }
         }
 
@@ -88,7 +88,7 @@ pipeline {
             steps {
                 sh '''
                     for attempt in $(seq 1 24); do
-                      if curl --fail --silent --show-error "$AZURE_WEBAPP_URL/healthz"; then
+                      if curl --fail --silent --show-error "$AZURE_WEBAPP_URL/healthz" | grep -q "$IMAGE_TAG"; then
                         exit 0
                       fi
                       sleep 10

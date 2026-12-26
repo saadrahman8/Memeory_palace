@@ -108,7 +108,7 @@ The Docker Hub repository can be private; the pipeline also configures App Servi
 
 ### Jenkins
 
-Set up Jenkins on a VM or with Docker and connect a Linux agent that has Docker Engine and CLI, Python 3.12, Azure CLI, and curl. Create a Pipeline or Multibranch Pipeline job that loads the repository's `Jenkinsfile`. Configure a GitHub webhook so pushes and pull requests trigger it. See [jenkins-setup.md](jenkins-setup.md) for credential IDs and the agent setup.
+Set up Jenkins on a VM or with Docker and connect a Linux agent that has Docker Engine and CLI, Python 3.12, Azure CLI, and curl. Create a Multibranch Pipeline job that loads the repository's `Jenkinsfile`. Configure a GitHub webhook so pushes and pull requests trigger it. See [jenkins-setup.md](jenkins-setup.md) for credential IDs and the agent setup.
 
 Create Jenkins credentials `dockerhub-credentials`, `azure-client-id`, `azure-client-secret`, `azure-tenant-id`, and `azure-subscription-id`. Set the Docker Hub repository, Azure App Service name/resource group, and full public Azure URL in the Jenkinsfile. Feature branches run tests and build the image; `main` additionally publishes, deploys, and checks the live health endpoint.
 
