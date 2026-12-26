@@ -11,6 +11,7 @@ pipeline {
         AZURE_RESOURCE_GROUP = 'rg-memory-palace-lab'
         AZURE_WEBAPP_URL = 'https://mp-saad-0824-d8gzbyg3d5b3c5fr.centralindia-01.azurewebsites.net'
         DOCKERHUB_REPOSITORY = 'muhmmadsaadurrahman/memory-palace'
+main
     }
 
     stages {
